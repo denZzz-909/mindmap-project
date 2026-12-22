@@ -28,5 +28,10 @@ class MindMap {
         const std::unordered_map<int, Node>& getNodes() const;
 
         bool isDescendant(int nodeId, int potentialParentId) const;
+
+        //запись в файл и чтение из файла
+
+        bool saveToFile(const std::string& path) const;
         
+        bool loadFromFile(const std::string& path);
 };

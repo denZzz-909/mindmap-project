@@ -31,4 +31,4 @@ add_executable(MindMapTests
 target_link_libraries(MindMapTests PRIVATE GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(MindMapTests)
+gtest_discover_tests(MindMapTests DISCOVERY_MODE PRE_TEST)

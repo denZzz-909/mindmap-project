@@ -1,0 +1,20 @@
+{
+  "nextId": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "parentId": 0,
+      "text": "Child",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": 0,
+      "parentId": -1,
+      "text": "Root",
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "version": 1
+}

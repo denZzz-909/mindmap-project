@@ -17,6 +17,7 @@ find_package(GTest REQUIRED)
 add_executable(MindMapApp
     src/main.cpp
     src/MindMap.cpp
+    src/MainWindow.cpp
 )
 
 target_link_libraries(MindMapApp PRIVATE Qt6::Widgets)

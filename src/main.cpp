@@ -1,12 +1,15 @@
 #include <iostream>
-#include <cassert>
 #include <windows.h>
+#include <QApplication>
 #include "MindMap.h"
+#include "MainWindow.h"
 
-int main() {
-    SetConsoleOutputCP(CP_UTF8);
+int main(int argc, char *argv[]) {
+    // SetConsoleOutputCP(CP_UTF8);
 
-    std::cout << "В Разработке..." << std::endl;
+    QApplication app(argc, argv);
+    MainWindow w;
+    w.show();
 
-    return 0;
+    return app.exec();
 }

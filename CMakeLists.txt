@@ -5,8 +5,6 @@ project(MindMapProject LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# для QT
-
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
@@ -18,6 +16,7 @@ add_executable(MindMapApp
     src/main.cpp
     src/MindMap.cpp
     src/MainWindow.cpp
+    src/NodeItem.cpp
 )
 
 target_link_libraries(MindMapApp PRIVATE Qt6::Widgets)

@@ -2,7 +2,6 @@
 #include "../src/MindMap.h"
 #include <fstream>
 
-//1. Test adding a node and checking if it is stored correctly
 TEST(MindMapTest, AddNodeStoresData) {
     MindMap map;
     int id = map.addNode(-1, "Test Node", 10.0f, 20.0f);
@@ -15,7 +14,6 @@ TEST(MindMapTest, AddNodeStoresData) {
     EXPECT_EQ(node->parentId, -1);
 }
 
-//2. Test that adding nodes returns unique IDs
 TEST(MindMapTest, AddNodeReturnsUniqueId) {
     MindMap map;
     int id1 = map.addNode(-1, "Node 1", 0.0f, 0.0f);
@@ -26,27 +24,22 @@ TEST(MindMapTest, AddNodeReturnsUniqueId) {
     EXPECT_EQ(id2, 1);
 }
 
-//3. Test that getting a nonexistent node returns a nullptr
 TEST(MindMapTest, GetNodeReturnsNullptrForNonexistentNode) {
     MindMap map;
     int id = map.addNode(-1, "Test Node", 10.0f, 20.0f);
-    Node* node = map.getNode(id + 1); // Trying to get a node that doesn't exist
+    Node* node = map.getNode(id + 1);
 
     EXPECT_EQ(node, nullptr);
 }
 
-//4. Test that the size of the nodes container reflects the number of added nodes
 TEST(MindMapTest, GetNodesSizeReflectsAddedNodes) {
     MindMap map;
     map.addNode(-1, "Node 1", 0.0f, 0.0f);
     map.addNode(-1, "Node 2", 0.0f, 0.0f);
 
-    EXPECT_EQ(map.getNodes().size(), 2u); //2u - UNSIGNED int literal
+    EXPECT_EQ(map.getNodes().size(), 2u);
 }
 
-//TESTS FOR REMOVENODE
-
-//5. Test that removing a node decreases the size of the nodes container
 TEST(MindMapTest, RemoveNodeDecreasesSize) {
     MindMap map;
     int id1 = map.addNode(-1, "Node 1", 0.0f, 0.0f);
@@ -57,7 +50,6 @@ TEST(MindMapTest, RemoveNodeDecreasesSize) {
     EXPECT_EQ(map.getNode(id1), nullptr);
 }
 
-//6. Test that removeNode removes all descendants of the removed node
 TEST(MindMapTest, RemoveNodeRemovesChildren) {
     MindMap map;
     int parentId = map.addNode(-1, "Parent", 0.0f, 0.0f);
@@ -70,7 +62,6 @@ TEST(MindMapTest, RemoveNodeRemovesChildren) {
     EXPECT_EQ(map.getNode(grandchildId), nullptr);
 }
 
-//7. Test that removeNode does not crash when trying to remove a nonexistent node
 TEST(MindMapTest, RemoveNonexistentNodeDoesNotCrash) {
     MindMap map;
     map.addNode(-1, "Node 1", 0.0f, 0.0f);
@@ -79,7 +70,6 @@ TEST(MindMapTest, RemoveNonexistentNodeDoesNotCrash) {
     EXPECT_EQ(map.getNodes().size(), 1u); // The size should remain unchanged
 }
 
-//8. Test that removeNode on root node removes all nodes in the map
 TEST(MindMapTest, RemoveRootRemovesAllNodes) {
     MindMap map;
     int rootId = map.addNode(-1, "0", 0.0f, 0.0f);
@@ -91,9 +81,6 @@ TEST(MindMapTest, RemoveRootRemovesAllNodes) {
     EXPECT_EQ(map.getNodes().size(), 0u);
 }
 
-// TESTS FOR ISDESCENDANT
-
-//9. Test that isDescendant returns true for a direct child
 TEST(MindMapTest, IsDescendantReturnsTrueForDirectChild) {
     MindMap map;
     int parentId = map.addNode(-1, "Parent", 0.0f, 0.0f);
@@ -102,7 +89,6 @@ TEST(MindMapTest, IsDescendantReturnsTrueForDirectChild) {
     EXPECT_TRUE(map.isDescendant(childId, parentId));
 }
 
-//10. Test that isDescendant returns true for a grandchild
 TEST(MindMapTest, IsDescendantReturnsTrueForGrandchild) {
     MindMap map;
     int parentId = map.addNode(-1, "Parent", 0.0f, 0.0f);
@@ -112,7 +98,6 @@ TEST(MindMapTest, IsDescendantReturnsTrueForGrandchild) {
     EXPECT_TRUE(map.isDescendant(grandchildId, parentId));
 }
 
-//11. Test that isDescendant returns false for a parent to its child
 TEST(MindMapTest, IsDescendantReturnsFalseForParentToChild) {
     MindMap map;
     int parentId = map.addNode(-1, "Parent", 0.0f, 0.0f);
@@ -121,7 +106,6 @@ TEST(MindMapTest, IsDescendantReturnsFalseForParentToChild) {
     EXPECT_FALSE(map.isDescendant(parentId, childId));
 }
 
-//12. Test that isDescendant returns false for nodes from different branches
 TEST(MindMapTest, IsDescendantReturnsFalseForDifferentBranches) {
     MindMap map;
     int rootId = map.addNode(-1, "Root", 0.0f, 0.0f);
@@ -130,8 +114,6 @@ TEST(MindMapTest, IsDescendantReturnsFalseForDifferentBranches) {
 
     EXPECT_FALSE(map.isDescendant(child1Id, child2Id));
 }
-
-// TESTS FOR SERIALIZATION
 
 TEST(SerializationTest, SaveLoadRoundTrip) {
     MindMap original;
@@ -171,7 +153,7 @@ TEST(SerializationTest, LoadRestoresNextId) {
     ASSERT_TRUE(loaded.loadFromFile("test_nextid.json"));
 
     int newId = loaded.addNode(-1, "New", 0, 0);
-    EXPECT_EQ(newId, 2);   // 0 и 1 уже заняты, следующий должен быть 2
+    EXPECT_EQ(newId, 2);
     EXPECT_EQ(loaded.getNodes().size(), 3u);
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <QGraphicsObject>
 #include <QString>
+#include <QPointF>
 
 class NodeItem : public QGraphicsObject {
     Q_OBJECT

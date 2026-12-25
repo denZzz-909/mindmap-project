@@ -111,3 +111,8 @@ bool MindMap::loadFromFile(const std::string& path) {
         return false;
     }
 }
+
+void MindMap::clear() {
+    nodes.clear();
+    nextId = 0;
+}

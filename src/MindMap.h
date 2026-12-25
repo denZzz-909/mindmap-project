@@ -29,9 +29,9 @@ class MindMap {
 
         bool isDescendant(int nodeId, int potentialParentId) const;
 
-        //запись в файл и чтение из файла
-
         bool saveToFile(const std::string& path) const;
         
         bool loadFromFile(const std::string& path);
+
+        void clear();
 };

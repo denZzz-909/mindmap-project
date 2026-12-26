@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "NodeItem.h"
 #include "EdgeItem.h"
+#include "ZoomableView.h"
 
 #include <QGraphicsView>
 #include <QGraphicsScene>
@@ -12,8 +13,9 @@
 #include <QKeySequence>
 #include <QFileDialog>
 #include <QMessageBox>
-
-#include <QDebug>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QShortcut>
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("MindMap");
@@ -22,13 +24,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     auto* scene = new QGraphicsScene(this);
     scene->setSceneRect(-5000, -5000, 10000, 10000);
 
-    auto* view = new QGraphicsView(scene, this);
+    auto* view = new ZoomableView(scene, this);
     view->setRenderHint(QPainter::Antialiasing);
     view->setDragMode(QGraphicsView::ScrollHandDrag);
+    view->setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     setCentralWidget(view);
 
     scene_ = scene;
     view_ = view;
+
+    auto* resetZoomAct = new QAction("Reset zoom", this);
+    resetZoomAct->setShortcut(QKeySequence("Ctrl+0"));
+    connect(resetZoomAct, &QAction::triggered, this, [this]() {
+        static_cast<ZoomableView*>(view_)->resetZoom();
+    });
+    addAction(resetZoomAct);
 
     rootId_ = map_.addNode(-1, "Root", 0, 0);
     auto* rootItem = new NodeItem(rootId_, "Root");
@@ -36,6 +46,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     scene_->addItem(rootItem);
     nodeItems_[rootId_] = rootItem;
     connect(rootItem, &NodeItem::positionChanged, this, &MainWindow::onNodeMoved);
+    connect(rootItem, &NodeItem::doubleClicked, this, &MainWindow::onNodeDoubleClicked);
 
 
     auto* addAct = new QAction("Add a node", this);
@@ -57,6 +68,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     QAction* saveAct = fileMenu->addAction("Save...");
     saveAct->setShortcut(QKeySequence::Save);
     connect(saveAct, &QAction::triggered, this, &MainWindow::onSave);
+
+
+    QMenu* editMenu = menuBar()->addMenu("Edit");
+
+    QAction* delAct = editMenu->addAction("Delete selected");
+    delAct->setShortcut(QKeySequence::Delete);
+    connect(delAct, &QAction::triggered, this, &MainWindow::onDeleteSelected);
 }
 
 void MainWindow::onNodeMoved(int id, const QPointF& newPos) {
@@ -72,14 +90,29 @@ void MainWindow::onAddNode() {
     QPointF center = view_->mapToScene(view_->viewport()->rect().center());
 
     int parentId = rootId_;
+    auto selected = scene_->selectedItems();
+    if (!selected.isEmpty()) {
+        if (auto* sel = dynamic_cast<NodeItem*>(selected.first())) {
+            parentId = sel->id();
+        }
+    }
+
+    QPointF pos;
+    if (parentId != -1 && nodeItems_.count(parentId)) {
+        pos = nodeItems_[parentId]->pos() + QPointF(220, 0);
+    } else {
+        pos = center;
+    }
+
     int id = map_.addNode(parentId, "New Node",
-             static_cast<float>(center.x()), static_cast<float>(center.y()));
+             static_cast<float>(pos.x()), static_cast<float>(pos.y()));
 
     auto* item = new NodeItem(id, QString("New Node"));
-    item->setPos(center);
+    item->setPos(pos);
     scene_->addItem(item);
     nodeItems_[id] = item;
     connect(item, &NodeItem::positionChanged, this, &MainWindow::onNodeMoved);
+    connect(item, &NodeItem::doubleClicked, this, &MainWindow::onNodeDoubleClicked);
 
     if (parentId != -1) {
         auto itParent = nodeItems_.find(parentId);
@@ -87,6 +120,9 @@ void MainWindow::onAddNode() {
             addEdge(itParent->second, item);
         }
     }
+
+    scene_->clearSelection();
+    item->setSelected(true);
 }
 
 void MainWindow::addEdge(NodeItem* from, NodeItem* to) {
@@ -109,26 +145,37 @@ void MainWindow::onSave() {
     }
 }
 
-//DEBUG onOpen
 void MainWindow::onOpen() {
+    if (map_.getNodes().size() > 1) {
+        auto reply = QMessageBox::question(
+            this, "New MindMap", "Open another mind map? The current will be lost!",
+            QMessageBox::Yes | QMessageBox::No
+        );
+        if (reply != QMessageBox::Yes) return;
+    }
+
     QString path = QFileDialog::getOpenFileName(this,
         "Open MindMap", "", "MindMap (*.json)");
-    // qDebug() << "[onOpen] path: " << path;
     if (path.isEmpty()) return;
 
     bool ok = map_.loadFromFile(path.toStdString());
-    // qDebug() << "[onOpen] loadFromFile: " << ok
-    //          << "nodes in map: " << map_.getNodes().size();
 
     if(!ok) {
         QMessageBox::warning(this, "Error", "Failed to load file");
         return;
     }
     rebuildSceneFromMap();
-    // qDebug() << "[onOpen] scene items: " << scene_->items().size();
 }
 
 void MainWindow::onNew() {
+    if (map_.getNodes().size() > 1) {
+        auto reply = QMessageBox::question(
+            this, "New MindMap", "Create a new mind map? The current will be lost!",
+            QMessageBox::Yes | QMessageBox::No
+        );
+        if (reply != QMessageBox::Yes) return;
+    }
+
     map_.clear();
     rootId_ = map_.addNode(-1, "Root", 0, 0);
     rebuildSceneFromMap();
@@ -148,6 +195,7 @@ void MainWindow::rebuildSceneFromMap() {
         scene_->addItem(item);
         nodeItems_[id] = item;
         connect(item, &NodeItem::positionChanged, this, &MainWindow::onNodeMoved);
+        connect(item, &NodeItem::doubleClicked, this, &MainWindow::onNodeDoubleClicked);
 
         if (node.parentId == -1) rootId_ = id;
     }
@@ -160,4 +208,50 @@ void MainWindow::rebuildSceneFromMap() {
             addEdge(itParent->second, itChild->second);
         }
     }
+}
+
+void MainWindow::onNodeDoubleClicked(int id) {
+    Node* n = map_.getNode(id);
+    if (!n) return;
+
+    auto it = nodeItems_.find(id);
+    if(it == nodeItems_.end()) return;
+
+    bool ok = false;
+    QString newText = QInputDialog::getText(
+        this,
+        "Edit node",
+        "Text: ",
+        QLineEdit::Normal,
+        QString::fromStdString(n->text),
+        &ok
+    );
+
+    if (!ok) return;
+    if (newText.trimmed().isEmpty()) return;
+
+    n->text = newText.toStdString();
+    it->second->setText(newText);
+}
+
+void MainWindow::onDeleteSelected() {
+    auto selected = scene_->selectedItems();
+    if (selected.isEmpty()) return;
+
+    for (QGraphicsItem* gi : selected) {
+        if (auto* ni = dynamic_cast<NodeItem*>(gi)) {
+            if (ni->id() == rootId_) {
+                QMessageBox::information(this, "Delete", "Can't delete the root node.");
+                return;
+            }
+        }
+    }
+
+    for (QGraphicsItem* gi : selected) {
+        if (auto* ni = dynamic_cast<NodeItem*>(gi)) {
+            map_.removeNode(ni->id());
+        }
+    }
+
+    rebuildSceneFromMap();
 }

@@ -1,6 +1,7 @@
 #include "NodeItem.h"
 #include <QStyleOptionGraphicsItem>
 #include <QPainter>
+#include <QGraphicsSceneMouseEvent>
 
 NodeItem::NodeItem(int id, const QString& text, QGraphicsItem* parent)
 : QGraphicsObject(parent), id_(id), text_(text) {
@@ -36,4 +37,14 @@ QVariant NodeItem::itemChange(GraphicsItemChange change, const QVariant& value) 
         emit positionChanged(id_, value.toPointF());
     }
     return QGraphicsObject::itemChange(change, value);
+}
+
+void NodeItem::setText(const QString& text) {
+    text_ = text;
+    update();
+}
+
+void NodeItem::mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) {
+    emit doubleClicked(id_);
+    QGraphicsObject::mouseDoubleClickEvent(event);
 }

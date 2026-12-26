@@ -20,10 +20,15 @@ class NodeItem : public QGraphicsObject {
         QRectF boundingRect() const override;
         void paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
                    QWidget* widget) override;
+
+        void setText(const QString& text);
     
     signals:
         void positionChanged(int id, const QPointF& newPos);
+        void doubleClicked(int id);
     
     protected:
         QVariant itemChange(GraphicsItemChange change, const QVariant& value) override;
+
+        void mouseDoubleClickEvent(QGraphicsSceneMouseEvent* event) override;
 };

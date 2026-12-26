@@ -23,7 +23,8 @@ add_executable(MindMapApp
     src/NodeItem.cpp
     src/NodeItem.h
     src/EdgeItem.cpp
-    src/EdgeItem.h    
+    src/EdgeItem.h
+    src/ZoomableView.h    
 )
 
 target_link_libraries(MindMapApp PRIVATE Qt6::Widgets)

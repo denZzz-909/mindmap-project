@@ -29,6 +29,9 @@ class MainWindow : public QMainWindow {
         void onSave();
         void onOpen();
         void onNew();
+        void onNodeDoubleClicked(int id);
+
+        void onDeleteSelected();
 
     private:
         void addEdge(NodeItem* from, NodeItem* to);
